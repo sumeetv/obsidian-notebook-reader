@@ -4,6 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Obsidian Notebook Reader — iPad Simulation Preview</title>
+    <link rel="stylesheet" href="./obsidian.css" />
     <link rel="stylesheet" href="../styles.css" />
     <style>
       html,
@@ -12,8 +13,8 @@
         padding: 0;
         height: 100%;
         width: 100%;
-        background: #dcd8cc;
-        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        background: var(--background-secondary);
+        font-family: var(--font-interface);
       }
       .preview-shell {
         display: flex;
@@ -27,8 +28,8 @@
         justify-content: space-between;
         gap: 12px;
         padding: 6px 14px;
-        background: #232722;
-        color: #f3f1e9;
+        background: var(--background-secondary);
+        color: var(--text-normal);
         font-size: 12px;
         flex-shrink: 0;
       }
@@ -39,17 +40,18 @@
         flex-wrap: wrap;
       }
       .preview-controls button {
-        border: 1px solid #596357;
-        background: #30352f;
-        color: #f3f1e9;
+        border: 1px solid var(--background-modifier-border);
+        background: var(--interactive-normal);
+        color: var(--text-normal);
         border-radius: 6px;
         padding: 4px 10px;
         font-size: 12px;
         cursor: pointer;
       }
       .preview-controls button[aria-pressed="true"] {
-        background: #4c6b49;
-        border-color: #8fb184;
+        background: var(--interactive-accent);
+        color: var(--text-on-accent);
+        border-color: var(--interactive-accent);
       }
       #obsidian-mount {
         flex: 1;
@@ -64,7 +66,7 @@
       }
     </style>
   </head>
-  <body>
+  <body class="theme-light">
     <div class="preview-shell">
       <div class="preview-banner">
         <span>Simulated Obsidian Host (Browser Harness — not live Obsidian/iPadOS)</span>

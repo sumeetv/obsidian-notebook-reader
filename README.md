@@ -9,6 +9,7 @@ Implements the **Thumb-edge Notebook** primary experience with the optional **In
 - **Two-page open-book spread** ([`src/view.ts`](src/view.ts), [`styles.css`](styles.css)):
   - Equal-width facing panes (`grid-template-columns: minmax(0, 1fr) 16px minmax(0, 1fr)`) separated by a central binding gutter, with `scrollbar-gutter: stable` on both independent vertical scroll containers so text widths match even when only one note overflows.
   - Real Obsidian Markdown rendering via `MarkdownRenderer.render()` with YAML frontmatter stripping, internal link navigation (`[[...]]`), and embed rendering (`![[...]]`).
+  - Inherits the active vault theme's colors, interface and reading fonts, text size, and Markdown formatting. Uses Obsidian reading-view classes so themes and CSS snippets can style notes, including per-note `cssclasses`; theme changes apply immediately.
   - Clickable note filename in each pane's header and footer path opens that note in a new Obsidian workspace tab (`workspace.getLeaf("tab")`) for quick viewing or editing.
   - Narrow-screen fallback (`< 740px` container width) via a slot switcher that preserves both reading locations and scroll anchors.
 - **Thumb-edge navigation** ([`src/thumb-edge.ts`](src/thumb-edge.ts)):

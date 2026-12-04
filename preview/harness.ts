@@ -175,6 +175,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const themeBtn = document.getElementById("toggle-theme");
   themeBtn?.addEventListener("click", () => {
     const isDark = document.body.classList.toggle("theme-dark");
+    document.body.classList.toggle("theme-light", !isDark);
     themeBtn.textContent = isDark ? "Light Mode" : "Dark Mode";
   });
 

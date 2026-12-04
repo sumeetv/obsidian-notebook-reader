@@ -26,7 +26,7 @@ import type {
 
 export const NOTEBOOK_VIEW_TYPE = "obsidian-notebook-reader-view";
 
-const BLOCK_SELECTOR = "p, h1, h2, h3, h4, h5, h6, blockquote, ul, ol, pre, table";
+const BLOCK_SELECTOR = ".inline-title, p, h1, h2, h3, h4, h5, h6, blockquote, ul, ol, pre, table";
 const NARROW_BREAKPOINT_PX = 740;
 
 export interface NotebookPluginHost {
@@ -45,10 +45,11 @@ interface PaneElements {
   pinBtn: HTMLButtonElement;
   scrollEl: HTMLDivElement;
   articleEl: HTMLElement;
-  titleEl: HTMLHeadingElement;
+  titleEl: HTMLDivElement;
   markdownEl: HTMLDivElement;
   footerMetaEl: HTMLDivElement;
   footerFileBtn: HTMLButtonElement;
+  cssClasses: string[];
 }
 
 interface RenderedPaneState {
@@ -89,7 +90,7 @@ export function captureScrollAnchor(scrollEl: HTMLElement): PassageAnchor {
   for (let i = 0; i < blocks.length; i++) {
     const block = blocks[i];
     const tag = block.tagName;
-    if (/^H[1-6]$/.test(tag)) {
+    if (/^H[1-6]$/.test(tag) || block.classList.contains("inline-title")) {
       const hText = block.textContent?.trim();
       if (hText) headingText = hText;
     }
@@ -485,12 +486,15 @@ export class NotebookReaderView extends ItemView implements HoverParent {
     });
 
     const scrollEl = paneEl.createDiv({
-      cls: "nb-page-scroll",
+      cls: "nb-page-scroll markdown-preview-view markdown-rendered",
       attr: { "data-pane-scroll": side, "data-ignore-swipe": "true", tabindex: "0" },
     });
-    const articleEl = scrollEl.createEl("article", { cls: "nb-page-article" });
-    const titleEl = articleEl.createEl("h1", { cls: "nb-page-title" });
-    const markdownEl = articleEl.createDiv({ cls: "nb-page-markdown markdown-rendered" });
+    const articleEl = scrollEl.createEl("article", { cls: "nb-page-article markdown-preview-sizer" });
+    const titleEl = articleEl.createDiv({
+      cls: "nb-page-title inline-title",
+      attr: { role: "heading", "aria-level": "1" },
+    });
+    const markdownEl = articleEl.createDiv({ cls: "nb-page-markdown" });
     const footerMetaEl = articleEl.createDiv({ cls: "nb-page-footer-meta" });
     const footerFileBtn = footerMetaEl.createEl("button", {
       cls: "nb-page-footer-file-link",
@@ -513,6 +517,7 @@ export class NotebookReaderView extends ItemView implements HoverParent {
       markdownEl,
       footerMetaEl,
       footerFileBtn,
+      cssClasses: [],
     };
   }
 
@@ -1280,6 +1285,18 @@ export class NotebookReaderView extends ItemView implements HoverParent {
     }
   }
 
+  private applyPaneCssClasses(pane: PaneElements, cache: CachedMetadata | null): void {
+    pane.scrollEl.removeClass(...pane.cssClasses);
+    const value = cache?.frontmatter?.cssclasses;
+    const values = Array.isArray(value) ? value : [value];
+    const classes = values.flatMap((entry: unknown) =>
+      typeof entry === "string" ? entry.split(/[\s,]+/).filter(Boolean) : []
+    );
+    // Track only classes we add, so frontmatter cannot remove the view's base classes.
+    pane.cssClasses = [...new Set(classes)].filter((cls) => !pane.scrollEl.classList.contains(cls));
+    pane.scrollEl.addClass(...pane.cssClasses);
+  }
+
   private async renderPane(
     side: PaneSide,
     descriptor: PaneDescriptor | null,
@@ -1289,6 +1306,7 @@ export class NotebookReaderView extends ItemView implements HoverParent {
 
     if (!descriptor) {
       this.unloadPaneComponent(side);
+      this.applyPaneCssClasses(pane, null);
       pane.paneEl.addClass("is-empty");
       pane.paneEl.removeClass("is-pinned", "is-outside-filter");
       pane.roleBadgeEl.setText("");
@@ -1365,6 +1383,11 @@ export class NotebookReaderView extends ItemView implements HoverParent {
     pane.pinBtn.setText(descriptor.isPinned ? "Pinned ✓" : side === "left" ? "Hold left" : "Hold right");
     pane.pinBtn.setAttr("aria-pressed", descriptor.isPinned ? "true" : "false");
 
+    const abstractFile = this.app.vault.getAbstractFileByPath(descriptor.entry.path);
+    const cache = abstractFile instanceof TFile ? this.app.metadataCache.getFileCache(abstractFile) : null;
+    // Metadata may change independently of the file mtime or a Markdown rerender.
+    this.applyPaneCssClasses(pane, cache);
+
     const prevRendered = this.renderedPanes[side];
     const invalidated = options.invalidatedPaths?.has(descriptor.entry.path) ?? false;
     const sameNoteAndMtime =
@@ -1404,7 +1427,6 @@ export class NotebookReaderView extends ItemView implements HoverParent {
     pane.footerFileBtn.setText(`${descriptor.entry.path} ↗`);
     pane.footerFileBtn.setAttr("data-open-file", descriptor.entry.path);
 
-    const abstractFile = this.app.vault.getAbstractFileByPath(descriptor.entry.path);
     if (!(abstractFile instanceof TFile)) {
       pane.markdownEl.createDiv({
         cls: "nb-empty-body",
@@ -1418,8 +1440,7 @@ export class NotebookReaderView extends ItemView implements HoverParent {
       return;
     }
 
-    const cache = this.app.metadataCache.getFileCache(abstractFile);
-    const body = extractMarkdownBody(rawContent, cache);
+    const body = extractMarkdownBody(rawContent, this.app.metadataCache.getFileCache(abstractFile));
 
     await MarkdownRenderer.render(
       this.app,

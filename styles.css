@@ -11,23 +11,23 @@
 }
 
 .nb-root {
-  --nb-bg-desk: #eeebe1;
-  --nb-paper: #faf7ef;
-  --nb-paper-edge: #f1ece0;
-  --nb-chrome: #f3f1e9;
-  --nb-ink: #2b312c;
-  --nb-muted: #5d675d;
-  --nb-line: #d4d6c8;
-  --nb-line-strong: #bcc1b0;
-  --nb-accent: #4c6b49;
-  --nb-accent-soft: #dde6d5;
-  --nb-accent-ink: #293e28;
-  --nb-current-bg: #363c37;
-  --nb-current-ink: #faf7ef;
-  --nb-shadow: rgba(34, 38, 32, 0.08);
-  --nb-gutter-shadow: rgba(45, 51, 46, 0.14);
-  --nb-reading-font: Georgia, "Iowan Old Style", "Palatino Linotype", serif;
-  --nb-ui-font: var(--font-interface, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+  /* Resolve against the active vault theme, including live theme/snippet changes. */
+  --nb-bg-desk: var(--background-secondary);
+  --nb-paper: var(--background-primary);
+  --nb-paper-edge: var(--background-primary-alt);
+  --nb-chrome: var(--background-secondary);
+  --nb-ink: var(--text-normal);
+  --nb-muted: var(--text-muted);
+  --nb-line: var(--background-modifier-border);
+  --nb-line-strong: var(--background-modifier-border-hover);
+  --nb-accent: var(--interactive-accent);
+  --nb-accent-soft: var(--background-modifier-hover);
+  --nb-accent-ink: var(--text-accent);
+  --nb-current-bg: var(--interactive-accent);
+  --nb-current-ink: var(--text-on-accent);
+  --nb-shadow: var(--background-modifier-box-shadow);
+  --nb-gutter-shadow: var(--background-modifier-border);
+  --nb-ui-font: var(--font-interface);
 
   display: flex;
   flex-direction: column;
@@ -37,31 +37,13 @@
   background: var(--nb-bg-desk);
   color: var(--nb-ink);
   font-family: var(--nb-ui-font);
-  font-size: 14px;
-  line-height: 1.5;
+  font-size: var(--font-ui-small);
+  line-height: var(--line-height-normal);
   box-sizing: border-box;
   overflow: hidden;
   overscroll-behavior: contain;
   overscroll-behavior-y: contain;
   user-select: none;
-}
-
-.theme-dark .nb-root {
-  --nb-bg-desk: #191c18;
-  --nb-paper: #242722;
-  --nb-paper-edge: #2c3029;
-  --nb-chrome: #1f221d;
-  --nb-ink: #e7e7dd;
-  --nb-muted: #a6afa3;
-  --nb-line: #3e453b;
-  --nb-line-strong: #535c4f;
-  --nb-accent: #8fb184;
-  --nb-accent-soft: #31402e;
-  --nb-accent-ink: #e4f0df;
-  --nb-current-bg: #d9dfd3;
-  --nb-current-ink: #1e221d;
-  --nb-shadow: rgba(0, 0, 0, 0.35);
-  --nb-gutter-shadow: rgba(0, 0, 0, 0.42);
 }
 
 .nb-root *,
@@ -100,8 +82,8 @@
 }
 
 .nb-brand-title {
-  font-family: var(--nb-reading-font);
-  font-size: 19px;
+  font-family: var(--nb-ui-font);
+  font-size: var(--font-ui-large);
   font-weight: 600;
   letter-spacing: -0.02em;
   color: var(--nb-ink);
@@ -137,7 +119,7 @@
   background: var(--nb-paper);
   color: var(--nb-ink);
   font-family: var(--nb-ui-font);
-  font-size: 13px;
+  font-size: var(--font-ui-small);
   font-weight: 500;
   border-radius: 8px;
   min-height: 38px;
@@ -215,7 +197,7 @@
 }
 
 .nb-popover-title {
-  font-size: 12px;
+  font-size: var(--font-ui-smaller);
   font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -269,7 +251,7 @@
 }
 
 .nb-popover-tag {
-  font-size: 11px;
+  font-size: var(--font-ui-smaller);
   padding: 1px 6px;
   border-radius: 999px;
   background: var(--nb-accent-soft);
@@ -277,7 +259,7 @@
 }
 
 .nb-popover-count {
-  font-size: 12px;
+  font-size: var(--font-ui-smaller);
   color: var(--nb-muted);
 }
 
@@ -322,9 +304,7 @@
   background: var(--nb-paper);
   border: 1px solid var(--nb-line-strong);
   border-radius: 12px 4px 4px 12px;
-  box-shadow:
-    0 6px 20px var(--nb-shadow),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.25);
+  box-shadow: 0 6px 20px var(--nb-shadow);
   overflow: hidden;
 }
 
@@ -363,10 +343,6 @@
   display: none;
 }
 
-.nb-page-pane.is-pinned {
-  background: linear-gradient(180deg, rgba(76, 107, 73, 0.045) 0%, transparent 120px), var(--nb-paper);
-}
-
 .nb-gutter {
   width: 16px;
   min-height: 0;
@@ -378,8 +354,8 @@
     var(--nb-gutter-shadow) 58%,
     transparent 100%
   );
-  border-left: 1px solid rgba(0, 0, 0, 0.03);
-  border-right: 1px solid rgba(0, 0, 0, 0.03);
+  border-left: 1px solid var(--nb-line);
+  border-right: 1px solid var(--nb-line);
 }
 
 .nb-page-header {
@@ -402,7 +378,7 @@
 }
 
 .nb-role-badge {
-  font-size: 11px;
+  font-size: var(--font-ui-smaller);
   font-weight: 700;
   letter-spacing: 0.06em;
   padding: 2px 8px;
@@ -425,7 +401,7 @@
 }
 
 .nb-page-folder-pill {
-  font-size: 12px;
+  font-size: var(--font-ui-smaller);
   color: var(--nb-muted);
   background: var(--nb-paper-edge);
   border: 1px solid var(--nb-line);
@@ -438,7 +414,7 @@
 }
 
 .nb-page-date-label {
-  font-size: 12px;
+  font-size: var(--font-ui-smaller);
   color: var(--nb-muted);
 }
 
@@ -460,7 +436,7 @@
   background: transparent;
   color: var(--nb-accent);
   font-family: var(--nb-ui-font);
-  font-size: 12px;
+  font-size: var(--font-ui-smaller);
   font-weight: 500;
   line-height: 24px;
   border-radius: 7px;
@@ -488,12 +464,12 @@
 .nb-pane-pin-btn {
   min-height: 32px;
   padding: 3px 10px;
-  font-size: 12px;
+  font-size: var(--font-ui-smaller);
   flex-shrink: 0;
 }
 
 /* Independent Scroll Containers with Matching Scrollbar Gutters */
-.nb-page-scroll {
+.nb-page-scroll.markdown-preview-view {
   flex: 1;
   min-height: 0;
   min-width: 0;
@@ -508,88 +484,14 @@
   user-select: text;
 }
 
-.nb-page-scroll::-webkit-scrollbar {
-  width: 8px;
-}
-
-.nb-page-scroll::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.nb-page-scroll::-webkit-scrollbar-thumb {
-  background: var(--nb-line-strong);
-  border-radius: 999px;
-}
-
 .nb-page-article {
   max-width: 100%;
   margin: 0 auto;
-  font-family: var(--nb-reading-font);
 }
 
-.nb-page-title {
-  font-family: var(--nb-reading-font);
-  font-size: clamp(22px, 2.2vw, 28px);
-  font-weight: 500;
-  line-height: 1.2;
-  letter-spacing: -0.02em;
-  margin: 0 0 16px;
-  padding-bottom: 10px;
-  border-bottom: 2px solid var(--nb-accent-soft);
-  color: var(--nb-ink);
-  text-align: left;
-}
-
+/* Typography and Markdown elements are styled by Obsidian's reading view CSS. */
 .nb-page-markdown {
-  font-family: var(--nb-reading-font);
-  font-size: 16.5px;
-  line-height: 1.72;
-  color: var(--nb-ink);
   overflow-wrap: anywhere;
-}
-
-.nb-page-markdown h1,
-.nb-page-markdown h2,
-.nb-page-markdown h3,
-.nb-page-markdown h4 {
-  font-family: var(--nb-reading-font);
-  margin: 1.35em 0 0.55em;
-  line-height: 1.28;
-}
-
-.nb-page-markdown p {
-  margin: 0 0 1em;
-}
-
-.nb-page-markdown blockquote {
-  margin: 1.2em 0;
-  padding: 2px 0 2px 16px;
-  border-left: 3px solid var(--nb-accent);
-  color: var(--nb-muted);
-  font-style: italic;
-}
-
-.nb-page-markdown pre {
-  font-family: var(--font-monospace, ui-monospace, SFMono-Regular, Menlo, monospace);
-  font-size: 13px;
-  padding: 12px 14px;
-  background: var(--nb-paper-edge);
-  border: 1px solid var(--nb-line);
-  border-radius: 8px;
-  overflow-x: auto;
-}
-
-.nb-page-markdown img {
-  max-width: 100%;
-  height: auto;
-  border-radius: 6px;
-}
-
-.nb-page-markdown a.internal-link {
-  color: var(--nb-accent);
-  text-decoration: underline;
-  text-underline-offset: 2px;
-  cursor: pointer;
 }
 
 .nb-page-footer-meta {
@@ -597,7 +499,7 @@
   padding-top: 10px;
   border-top: 1px solid var(--nb-line);
   font-family: var(--nb-ui-font);
-  font-size: 11px;
+  font-size: var(--font-ui-smaller);
   color: var(--nb-muted);
 }
 
@@ -607,7 +509,7 @@
   background: transparent;
   color: var(--nb-muted);
   font-family: var(--nb-ui-font);
-  font-size: 12px;
+  font-size: var(--font-ui-smaller);
   border-radius: 6px;
   padding: 4px 8px;
   margin-left: -8px;
@@ -627,15 +529,15 @@
 }
 
 .nb-empty-title {
-  font-family: var(--nb-reading-font);
-  font-size: 19px;
+  font-family: var(--nb-ui-font);
+  font-size: var(--font-ui-large);
   color: var(--nb-ink);
   margin-bottom: 8px;
 }
 
 .nb-empty-body {
   font-family: var(--nb-ui-font);
-  font-size: 14px;
+  font-size: var(--font-ui-small);
   line-height: 1.55;
 }
 
@@ -753,7 +655,7 @@
 
 .nb-edge-current-label {
   display: inline-block;
-  font-size: 11px;
+  font-size: var(--font-ui-smaller);
   font-weight: 600;
   padding: 2px 8px;
   border-radius: 5px;
@@ -775,7 +677,7 @@
   border-radius: 7px;
   padding: 4px 6px 4px 9px;
   font-family: var(--nb-ui-font);
-  font-size: 11px;
+  font-size: var(--font-ui-smaller);
   font-weight: 600;
   width: max-content;
   max-width: 220px;
@@ -820,7 +722,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 10px;
+  font-size: var(--font-ui-smaller);
   font-weight: 500;
   opacity: 0.88;
   line-height: 1.2;
@@ -834,7 +736,7 @@
   width: 18px;
   height: 18px;
   border-radius: 999px;
-  font-size: 11px;
+  font-size: var(--font-ui-smaller);
   line-height: 1;
   color: var(--nb-accent-ink);
   opacity: 0.78;
@@ -871,7 +773,7 @@
 
 .nb-edge-preview-eyebrow {
   display: inline-block;
-  font-size: 10px;
+  font-size: var(--font-ui-smaller);
   font-weight: 700;
   letter-spacing: 0.08em;
   padding: 1px 7px;
@@ -882,8 +784,8 @@
 }
 
 .nb-edge-preview-title {
-  font-family: var(--nb-reading-font);
-  font-size: 16px;
+  font-family: var(--nb-ui-font);
+  font-size: var(--font-ui-medium);
   font-weight: 600;
   line-height: 1.25;
   color: var(--nb-ink);
@@ -892,12 +794,12 @@
 }
 
 .nb-edge-preview-meta {
-  font-size: 12px;
+  font-size: var(--font-ui-smaller);
   color: var(--nb-muted);
 }
 
 .nb-edge-preview-hint {
-  font-size: 11px;
+  font-size: var(--font-ui-smaller);
   color: var(--nb-muted);
   margin-top: 4px;
   opacity: 0.85;
@@ -933,7 +835,7 @@
   justify-content: space-between;
   gap: 4px;
   text-align: left;
-  font-size: 12px;
+  font-size: var(--font-ui-smaller);
   font-weight: 500;
   cursor: pointer;
   -webkit-touch-callout: none;
@@ -961,7 +863,7 @@
 }
 
 .nb-folder-tab-count {
-  font-size: 10px;
+  font-size: var(--font-ui-smaller);
   color: var(--nb-muted);
   flex-shrink: 0;
 }
@@ -980,7 +882,7 @@
   border-radius: 8px;
   box-shadow: 0 8px 22px var(--nb-shadow);
   font-family: var(--nb-ui-font);
-  font-size: 13px;
+  font-size: var(--font-ui-small);
   font-weight: 600;
   line-height: 1.35;
   white-space: normal;
@@ -1038,7 +940,7 @@
   background: var(--nb-accent-soft);
   color: var(--nb-accent-ink);
   font-family: var(--nb-ui-font);
-  font-size: 12px;
+  font-size: var(--font-ui-smaller);
   font-weight: 600;
   border-radius: 8px;
   min-height: 32px;
@@ -1056,20 +958,20 @@
 }
 
 .nb-folio-title {
-  font-family: var(--nb-reading-font);
-  font-size: 15px;
+  font-family: var(--nb-ui-font);
+  font-size: var(--font-ui-medium);
   font-weight: 600;
 }
 
 .nb-folio-subtitle {
-  font-size: 11px;
+  font-size: var(--font-ui-smaller);
   color: var(--nb-muted);
 }
 
 .nb-folio-close-btn {
   min-height: 32px;
   padding: 4px 10px;
-  font-size: 12px;
+  font-size: var(--font-ui-smaller);
 }
 
 .nb-folio-list {
@@ -1088,7 +990,7 @@
   align-items: center;
   justify-content: space-between;
   padding: 5px 8px;
-  font-size: 12px;
+  font-size: var(--font-ui-smaller);
   font-weight: 600;
   color: var(--nb-muted);
   background: var(--nb-paper-edge);
@@ -1129,7 +1031,7 @@
 }
 
 .nb-folio-item-title {
-  font-size: 13px;
+  font-size: var(--font-ui-small);
   font-weight: 500;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1137,7 +1039,7 @@
 }
 
 .nb-folio-item-sub {
-  font-size: 11px;
+  font-size: var(--font-ui-smaller);
   color: var(--nb-muted);
 }
 
@@ -1148,7 +1050,7 @@
 }
 
 .nb-folio-badge {
-  font-size: 10px;
+  font-size: var(--font-ui-smaller);
   font-weight: 700;
   padding: 2px 6px;
   border-radius: 999px;
@@ -1203,7 +1105,7 @@
   margin-left: auto;
   min-width: 0;
   max-width: 100%;
-  font-size: 12px;
+  font-size: var(--font-ui-smaller);
   color: var(--nb-muted);
 }
 
@@ -1269,7 +1171,7 @@
   box-shadow: none;
   color: var(--nb-muted);
   font-family: var(--nb-ui-font);
-  font-size: 12px;
+  font-size: var(--font-ui-smaller);
   font-weight: 500;
   line-height: 20px;
   height: auto;
@@ -1318,7 +1220,7 @@
   box-shadow: none;
   color: var(--nb-muted);
   font-family: var(--nb-ui-font);
-  font-size: 12px;
+  font-size: var(--font-ui-smaller);
   line-height: 1;
   width: 24px;
   height: 24px;
@@ -1359,7 +1261,7 @@
   .nb-main-stage {
     padding: 8px;
   }
-  .nb-page-scroll {
+  .nb-page-scroll.markdown-preview-view {
     padding: 14px 14px 24px;
   }
   .nb-action-btn,

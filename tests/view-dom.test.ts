@@ -107,6 +107,51 @@ describe("NotebookReaderView DOM & interaction flows", () => {
     expect(view.contentEl.querySelector(".nb-page-counter")?.textContent).toBe("1–2 / 5");
   });
 
+  it("scopes note cssclasses to native reading-view containers and clears them on metadata changes, navigation, and empty panes", async () => {
+    const { app, plugin, view } = await mountPluginView([
+      {
+        path: "A.md",
+        content: "First note.",
+        frontmatter: { cssclasses: ["wide-page", "large-text wide-page", "markdown-preview-view", 42, null] },
+      },
+      { path: "B.md", content: "Second note.", frontmatter: { cssclasses: "colored-headings, compact" } },
+      { path: "C.md", content: "Third note.", frontmatter: { cssclasses: false } },
+    ]);
+    const left = view.contentEl.querySelector(".nb-page-left .nb-page-scroll") as HTMLElement;
+    const right = view.contentEl.querySelector(".nb-page-right .nb-page-scroll") as HTMLElement;
+    expect(left.matches(".markdown-preview-view.markdown-rendered.wide-page.large-text")).toBe(true);
+    expect(right.matches(".markdown-preview-view.colored-headings.compact")).toBe(true);
+    expect(right.classList.contains("wide-page")).toBe(false);
+    expect(left.querySelector(".markdown-preview-sizer .inline-title")?.textContent).toBe("A");
+    expect(left.classList.contains("42")).toBe(false);
+
+    // Metadata updates must apply even when the Markdown and mtime have not changed.
+    const first = app.vault.getRawEntry("A.md")!;
+    first.frontmatter = { cssclasses: "updated" };
+    const readsBefore = app.vault.cachedReadCount;
+    await view.refresh();
+    expect(left.classList.contains("updated")).toBe(true);
+    expect(left.classList.contains("wide-page")).toBe(false);
+    expect(left.classList.contains("large-text")).toBe(false);
+    expect(left.classList.contains("markdown-preview-view")).toBe(true);
+    expect(app.vault.cachedReadCount).toBe(readsBefore);
+
+    first.frontmatter = {};
+    await view.refresh();
+    expect(left.classList.contains("updated")).toBe(false);
+
+    // Navigate to the final note: neither pane should retain the previous notes' styles.
+    plugin.getStateManager().navigateToNote("C.md", plugin.getSequenceResult().sequence);
+    await view.refresh();
+    expect(left.querySelector(".inline-title")?.textContent).toBe("C");
+    expect(right.closest(".nb-page-pane")?.classList.contains("is-empty")).toBe(true);
+    expect(right.classList.contains("colored-headings")).toBe(false);
+    expect(right.classList.contains("compact")).toBe(false);
+    expect(left.matches(".markdown-preview-view.markdown-rendered")).toBe(true);
+    expect(right.matches(".markdown-preview-view.markdown-rendered")).toBe(true);
+    await view.onClose();
+  });
+
   it("previews titles during thumb-edge glide without reading the vault or changing the spread, commits on release, and cancels cleanly", async () => {
     const { app, view } = await mountPluginView(makeRichVaultSeeds());
     const track = view.contentEl.querySelector(".nb-edge-track") as HTMLElement;
@@ -683,8 +728,8 @@ describe("NotebookReaderView DOM & interaction flows", () => {
     expect(rightScroll.getAttribute("data-ignore-swipe")).toBe("true");
 
     const css = fs.readFileSync(path.resolve(__dirname, "../styles.css"), "utf8");
-    for (const selector of [".nb-view-host", ".nb-root", ".nb-book-spread", ".nb-page-scroll"]) {
-      const escaped = selector.replace(".", "\\.");
+    for (const selector of [".nb-view-host", ".nb-root", ".nb-book-spread", ".nb-page-scroll.markdown-preview-view"]) {
+      const escaped = selector.replace(/\./g, "\\.");
       const rule = css.match(new RegExp(`${escaped}\\s*\\{[^}]*\\}`))?.[0] ?? "";
       expect(rule).toContain("overscroll-behavior: contain;");
       expect(rule).toContain("overscroll-behavior-y: contain;");
@@ -858,7 +903,7 @@ describe("NotebookReaderView DOM & interaction flows", () => {
     Object.defineProperty(leftScroll, "clientHeight", { configurable: true, value: 600 });
 
     const blocks = Array.from(
-      leftScroll.querySelectorAll<HTMLElement>("p, h1, h2, h3, h4, h5, h6, blockquote, ul, ol, pre, table")
+      leftScroll.querySelectorAll<HTMLElement>(".inline-title, p, h1, h2, h3, h4, h5, h6, blockquote, ul, ol, pre, table")
     );
     blocks.forEach((block, index) => {
       Object.defineProperty(block, "offsetTop", { configurable: true, value: index * 50 });

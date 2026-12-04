@@ -1574,7 +1574,7 @@ var ThumbEdgeController = class {
 
 // src/view.ts
 var NOTEBOOK_VIEW_TYPE = "obsidian-notebook-reader-view";
-var BLOCK_SELECTOR = "p, h1, h2, h3, h4, h5, h6, blockquote, ul, ol, pre, table";
+var BLOCK_SELECTOR = ".inline-title, p, h1, h2, h3, h4, h5, h6, blockquote, ul, ol, pre, table";
 var NARROW_BREAKPOINT_PX = 740;
 function extractMarkdownBody(raw, cache) {
   const endOffset = cache?.frontmatterPosition?.end?.offset;
@@ -1601,7 +1601,7 @@ function captureScrollAnchor(scrollEl) {
   for (let i = 0; i < blocks.length; i++) {
     const block = blocks[i];
     const tag = block.tagName;
-    if (/^H[1-6]$/.test(tag)) {
+    if (/^H[1-6]$/.test(tag) || block.classList.contains("inline-title")) {
       const hText = block.textContent?.trim();
       if (hText) headingText = hText;
     }
@@ -1912,12 +1912,15 @@ var NotebookReaderView = class extends import_obsidian2.ItemView {
       attr: { "aria-pressed": "false" }
     });
     const scrollEl = paneEl.createDiv({
-      cls: "nb-page-scroll",
+      cls: "nb-page-scroll markdown-preview-view markdown-rendered",
       attr: { "data-pane-scroll": side, "data-ignore-swipe": "true", tabindex: "0" }
     });
-    const articleEl = scrollEl.createEl("article", { cls: "nb-page-article" });
-    const titleEl = articleEl.createEl("h1", { cls: "nb-page-title" });
-    const markdownEl = articleEl.createDiv({ cls: "nb-page-markdown markdown-rendered" });
+    const articleEl = scrollEl.createEl("article", { cls: "nb-page-article markdown-preview-sizer" });
+    const titleEl = articleEl.createDiv({
+      cls: "nb-page-title inline-title",
+      attr: { role: "heading", "aria-level": "1" }
+    });
+    const markdownEl = articleEl.createDiv({ cls: "nb-page-markdown" });
     const footerMetaEl = articleEl.createDiv({ cls: "nb-page-footer-meta" });
     const footerFileBtn = footerMetaEl.createEl("button", {
       cls: "nb-page-footer-file-link",
@@ -1938,7 +1941,8 @@ var NotebookReaderView = class extends import_obsidian2.ItemView {
       titleEl,
       markdownEl,
       footerMetaEl,
-      footerFileBtn
+      footerFileBtn,
+      cssClasses: []
     };
   }
   mountRightRail() {
@@ -2596,10 +2600,21 @@ var NotebookReaderView = class extends import_obsidian2.ItemView {
       this.renderedPanes[side] = null;
     }
   }
+  applyPaneCssClasses(pane, cache) {
+    pane.scrollEl.removeClass(...pane.cssClasses);
+    const value = cache?.frontmatter?.cssclasses;
+    const values = Array.isArray(value) ? value : [value];
+    const classes = values.flatMap(
+      (entry) => typeof entry === "string" ? entry.split(/[\s,]+/).filter(Boolean) : []
+    );
+    pane.cssClasses = [...new Set(classes)].filter((cls) => !pane.scrollEl.classList.contains(cls));
+    pane.scrollEl.addClass(...pane.cssClasses);
+  }
   async renderPane(side, descriptor, options) {
     const pane = side === "left" ? this.leftPane : this.rightPane;
     if (!descriptor) {
       this.unloadPaneComponent(side);
+      this.applyPaneCssClasses(pane, null);
       pane.paneEl.addClass("is-empty");
       pane.paneEl.removeClass("is-pinned", "is-outside-filter");
       pane.roleBadgeEl.setText("");
@@ -2662,6 +2677,9 @@ var NotebookReaderView = class extends import_obsidian2.ItemView {
     pane.pinBtn.disabled = false;
     pane.pinBtn.setText(descriptor.isPinned ? "Pinned \u2713" : side === "left" ? "Hold left" : "Hold right");
     pane.pinBtn.setAttr("aria-pressed", descriptor.isPinned ? "true" : "false");
+    const abstractFile = this.app.vault.getAbstractFileByPath(descriptor.entry.path);
+    const cache = abstractFile instanceof import_obsidian2.TFile ? this.app.metadataCache.getFileCache(abstractFile) : null;
+    this.applyPaneCssClasses(pane, cache);
     const prevRendered = this.renderedPanes[side];
     const invalidated = options.invalidatedPaths?.has(descriptor.entry.path) ?? false;
     const sameNoteAndMtime = !options.forcePaneRerender && !invalidated && prevRendered && prevRendered.path === descriptor.entry.path && prevRendered.mtime === descriptor.entry.mtime;
@@ -2692,7 +2710,6 @@ var NotebookReaderView = class extends import_obsidian2.ItemView {
     pane.footerFileBtn.disabled = false;
     pane.footerFileBtn.setText(`${descriptor.entry.path} \u2197`);
     pane.footerFileBtn.setAttr("data-open-file", descriptor.entry.path);
-    const abstractFile = this.app.vault.getAbstractFileByPath(descriptor.entry.path);
     if (!(abstractFile instanceof import_obsidian2.TFile)) {
       pane.markdownEl.createDiv({
         cls: "nb-empty-body",
@@ -2704,8 +2721,7 @@ var NotebookReaderView = class extends import_obsidian2.ItemView {
     if (this.isClosed || this.renderedPanes[side]?.renderSeq !== renderSeq) {
       return;
     }
-    const cache = this.app.metadataCache.getFileCache(abstractFile);
-    const body = extractMarkdownBody(rawContent, cache);
+    const body = extractMarkdownBody(rawContent, this.app.metadataCache.getFileCache(abstractFile));
     await import_obsidian2.MarkdownRenderer.render(
       this.app,
       body,
